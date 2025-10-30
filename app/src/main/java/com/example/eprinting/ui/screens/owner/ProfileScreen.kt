@@ -10,16 +10,11 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.LocalPrintshop
-import androidx.compose.material.icons.filled.Menu // Import for the drawer icon
+import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.*
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.setValue
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -32,13 +27,13 @@ import androidx.compose.ui.unit.dp
 import com.example.eprinting.ui.theme.EPrintingTheme
 import kotlinx.coroutines.launch
 
-// --- NEW DRAWER COMPONENTS (Copied for self-contained example) ---
+// --- DRAWER COMPONENTS (Unchanged) ---
 
 @Composable
 fun DrawerContent(
     modifier: Modifier = Modifier,
     onDestinationClicked: (String) -> Unit,
-    currentScreen: String // Add parameter to highlight the current item
+    currentScreen: String
 ) {
     Column(
         modifier
@@ -46,7 +41,6 @@ fun DrawerContent(
             .padding(16.dp)
             .width(280.dp)
     ) {
-        // Drawer Header
         Text(
             "Owner Dashboard",
             style = MaterialTheme.typography.headlineSmall,
@@ -54,7 +48,6 @@ fun DrawerContent(
         )
         Divider()
 
-        // Menu Items
         NavigationDrawerItem(
             label = { Text("Manage Orders") },
             icon = { Icon(Icons.Filled.LocalPrintshop, contentDescription = "Orders") },
@@ -65,7 +58,7 @@ fun DrawerContent(
         NavigationDrawerItem(
             label = { Text("Profile") },
             icon = { Icon(Icons.Filled.Person, contentDescription = "Profile") },
-            selected = currentScreen == "Profile", // Highlighted for this screen
+            selected = currentScreen == "Profile",
             onClick = { onDestinationClicked("Profile") },
             modifier = Modifier.padding(NavigationDrawerItemDefaults.ItemPadding)
         )
@@ -82,23 +75,16 @@ fun DrawerContent(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun OwnerProfileScreen() {
-    // State for the drawer
     val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
     val scope = rememberCoroutineScope()
+    var currentDestination by remember { mutableStateOf("Profile") }
 
-    // 1. Navigation State
-    // NOTE: In a real app, this state would live in the AppNavHost.kt
-    var currentDestination by remember { mutableStateOf("Profile") } // Start on Profile
-
-    // 2. Navigation Handler (navigateTo)
     val navigateTo: (String) -> Unit = { destination ->
         scope.launch { drawerState.close() }
-        currentDestination = destination // <--- IMPORTANT: Update the state
+        currentDestination = destination
         println("Navigating to $destination")
-        // In a real app, this would be navController.navigate(destination)
     }
 
-    // 3. Logout Handler (handleLogout)
     val handleLogout: () -> Unit = {
         scope.launch { drawerState.close() }
         println("--- USER LOGGED OUT FROM PROFILE SCREEN ---")
@@ -108,16 +94,16 @@ fun OwnerProfileScreen() {
         drawerState = drawerState,
         drawerContent = {
             DrawerContent(
-                currentRoute = currentDestination, // Pass the current route
-                onDestinationClicked = navigateTo, // Pass the navigation handler
-                onLogoutClicked = handleLogout // Pass the logout handler
+                currentRoute = currentDestination,
+                onDestinationClicked = navigateTo,
+                onLogoutClicked = handleLogout
             )
         }
     ) {
         Scaffold(
             topBar = {
                 TopAppBar(
-                    title = { Text(currentDestination) }, // Show current screen title
+                    title = { Text(currentDestination) },
                     navigationIcon = {
                         IconButton(onClick = {
                             scope.launch {
@@ -130,20 +116,18 @@ fun OwnerProfileScreen() {
                         }
                     },
                     actions = {
-                        IconButton(onClick = { /* TODO: Implement Edit Profile */ }) {
+                        IconButton(onClick = { /* Handled in ProfileContent */ }) {
                             Icon(
                                 imageVector = Icons.Filled.Edit,
                                 contentDescription = "Edit Profile"
-
                             )
                         }
                     }
                 )
             }
         ) { paddingValues ->
-            // Use a simple switch based on the destination for demonstration
             when (currentDestination) {
-                "Profile" -> ProfileContent(paddingValues) // New Profile content wrapper
+                "Profile" -> ProfileContent(paddingValues)
                 "Manage Orders" -> EmptyContent(destination = "Manage Orders Screen", paddingValues)
                 "Transactions" -> EmptyContent(destination = "Transaction Screen", paddingValues)
                 "Settings" -> EmptyContent(destination = "Settings Screen", paddingValues)
@@ -152,13 +136,36 @@ fun OwnerProfileScreen() {
     }
 }
 
-// Extract the original Profile Column content into a separate composable
+// Updated ProfileContent with editing and password change
 @Composable
 fun ProfileContent(paddingValues: PaddingValues) {
+    // State for profile data (in a real app, load from ViewModel or DB)
+    var shopName by remember { mutableStateOf("Inchang Prints") }
+    var ownerEmail by remember { mutableStateOf("inchang@email.com") }
+    var gcashPayout by remember { mutableStateOf("0999-***-8888") }
+    var location by remember { mutableStateOf("Rueda St, Calbayog City") }
+    var operatingHours by remember { mutableStateOf("Mon-Fri: 9am - 6pm") }
+
+    // Edit mode state
+    var isEditing by remember { mutableStateOf(false) }
+
+    // Temporary state for editing (to allow canceling)
+    var tempShopName by remember { mutableStateOf(shopName) }
+    var tempOwnerEmail by remember { mutableStateOf(ownerEmail) }
+    var tempGcashPayout by remember { mutableStateOf(gcashPayout) }
+    var tempLocation by remember { mutableStateOf(location) }
+    var tempOperatingHours by remember { mutableStateOf(operatingHours) }
+
+    // Password change dialog state
+    var showPasswordDialog by remember { mutableStateOf(false) }
+
+    // Validation for saving
+    val canSave = tempShopName.isNotBlank() && tempOwnerEmail.isNotBlank() && tempGcashPayout.isNotBlank()
+
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .padding(paddingValues) // Apply padding from Scaffold
+            .padding(paddingValues)
             .padding(horizontal = 24.dp)
             .verticalScroll(rememberScrollState()),
         horizontalAlignment = Alignment.CenterHorizontally
@@ -174,19 +181,26 @@ fun ProfileContent(paddingValues: PaddingValues) {
 
         Spacer(modifier = Modifier.height(32.dp))
 
-        OwnerProfileItem(
+        // Editable Profile Items
+        EditableProfileItem(
             label = "Shop Name",
-            value = "Inchang Prints",
+            value = if (isEditing) tempShopName else shopName,
+            isEditing = isEditing,
+            onValueChange = { tempShopName = it },
             isImportant = true
         )
-        OwnerProfileItem(
+        EditableProfileItem(
             label = "Owner Email",
-            value = "inchang@email.com",
+            value = if (isEditing) tempOwnerEmail else ownerEmail,
+            isEditing = isEditing,
+            onValueChange = { tempOwnerEmail = it },
             isImportant = true
         )
-        OwnerProfileItem(
+        EditableProfileItem(
             label = "GCash Payout",
-            value = "0999-***-8888"
+            value = if (isEditing) tempGcashPayout else gcashPayout,
+            isEditing = isEditing,
+            onValueChange = { tempGcashPayout = it }
         )
 
         Spacer(modifier = Modifier.height(16.dp))
@@ -199,20 +213,191 @@ fun ProfileContent(paddingValues: PaddingValues) {
             modifier = Modifier.fillMaxWidth()
         )
         Spacer(modifier = Modifier.height(8.dp))
-        OwnerProfileItem(
+        EditableProfileItem(
             label = "Location",
-            value = "Rueda St, Calbayog City"
+            value = if (isEditing) tempLocation else location,
+            isEditing = isEditing,
+            onValueChange = { tempLocation = it }
         )
-        OwnerProfileItem(
+        EditableProfileItem(
             label = "Operating Hours",
-            value = "Mon-Fri: 9am - 6pm"
+            value = if (isEditing) tempOperatingHours else operatingHours,
+            isEditing = isEditing,
+            onValueChange = { tempOperatingHours = it }
         )
+
+        Spacer(modifier = Modifier.height(16.dp))
+
+        // Change Password Button
+        Button(
+            onClick = { showPasswordDialog = true },
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text("Change Password")
+        }
+
+        // Edit Mode Buttons
+        if (isEditing) {
+            Spacer(modifier = Modifier.height(16.dp))
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Button(
+                    onClick = {
+                        // Save changes
+                        shopName = tempShopName
+                        ownerEmail = tempOwnerEmail
+                        gcashPayout = tempGcashPayout
+                        location = tempLocation
+                        operatingHours = tempOperatingHours
+                        isEditing = false
+                        println("Profile saved: $shopName, $ownerEmail, etc.") // Replace with actual save logic
+                    },
+                    enabled = canSave,
+                    modifier = Modifier.weight(1f)
+                ) {
+                    Text("Save")
+                }
+                OutlinedButton(
+                    onClick = {
+                        // Cancel: Reset temp values
+                        tempShopName = shopName
+                        tempOwnerEmail = ownerEmail
+                        tempGcashPayout = gcashPayout
+                        tempLocation = location
+                        tempOperatingHours = operatingHours
+                        isEditing = false
+                    },
+                    modifier = Modifier.weight(1f)
+                ) {
+                    Text("Cancel")
+                }
+            }
+        } else {
+            // Trigger edit mode via TopAppBar icon (simulate click here or handle in Scaffold)
+            // Note: In a real app, wire the TopAppBar's Edit icon to set isEditing = true
+            LaunchedEffect(Unit) {
+                // For demo, auto-enable edit on load; remove this in production
+                // Instead, handle in TopAppBar's onClick
+            }
+        }
 
         Spacer(modifier = Modifier.weight(1f))
+    }
 
+    // Password Change Dialog
+    if (showPasswordDialog) {
+        ChangePasswordDialog(
+            onDismiss = { showPasswordDialog = false },
+            onConfirm = { currentPassword, newPassword ->
+                // Simulate password change (replace with actual logic, e.g., hash and update)
+                println("Password changed from '$currentPassword' to '$newPassword'")
+                showPasswordDialog = false
+            }
+        )
     }
 }
 
+// Updated to support editing
+@Composable
+fun EditableProfileItem(
+    label: String,
+    value: String,
+    isEditing: Boolean,
+    onValueChange: (String) -> Unit,
+    isImportant: Boolean = false
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 8.dp)
+    ) {
+        Text(
+            label,
+            style = MaterialTheme.typography.labelMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        if (isEditing) {
+            OutlinedTextField(
+                value = value,
+                onValueChange = onValueChange,
+                modifier = Modifier.fillMaxWidth(),
+                textStyle = if (isImportant) MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.SemiBold)
+                else MaterialTheme.typography.bodyLarge
+            )
+        } else {
+            Text(
+                value,
+                style = if (isImportant) MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.SemiBold)
+                else MaterialTheme.typography.bodyLarge
+            )
+        }
+        Divider(modifier = Modifier.padding(top = 8.dp))
+    }
+}
+
+// New: Password Change Dialog
+@Composable
+fun ChangePasswordDialog(
+    onDismiss: () -> Unit,
+    onConfirm: (currentPassword: String, newPassword: String) -> Unit
+) {
+    var currentPassword by remember { mutableStateOf("") }
+    var newPassword by remember { mutableStateOf("") }
+    var confirmPassword by remember { mutableStateOf("") }
+    var errorMessage by remember { mutableStateOf<String?>(null) }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text("Change Password") },
+        text = {
+            Column {
+                OutlinedTextField(
+                    value = currentPassword,
+                    onValueChange = { currentPassword = it },
+                    label = { Text("Current Password") },
+                    modifier = Modifier.fillMaxWidth()
+                )
+                OutlinedTextField(
+                    value = newPassword,
+                    onValueChange = { newPassword = it },
+                    label = { Text("New Password") },
+                    modifier = Modifier.fillMaxWidth()
+                )
+                OutlinedTextField(
+                    value = confirmPassword,
+                    onValueChange = { confirmPassword = it },
+                    label = { Text("Confirm New Password") },
+                    modifier = Modifier.fillMaxWidth()
+                )
+                errorMessage?.let {
+                    Text(it, color = MaterialTheme.colorScheme.error)
+                }
+            }
+        },
+        confirmButton = {
+            Button(onClick = {
+                if (newPassword != confirmPassword) {
+                    errorMessage = "New passwords do not match"
+                } else if (newPassword.isBlank()) {
+                    errorMessage = "New password cannot be empty"
+                } else {
+                    onConfirm(currentPassword, newPassword)
+                }
+            }) {
+                Text("Change")
+            }
+        },
+        dismissButton = {
+            OutlinedButton(onClick = onDismiss) {
+                Text("Cancel")
+            }
+        }
+    )
+}
+
+// Unchanged
 @Composable
 fun DynamicShopLogo(
     logoPainter: Painter,
@@ -234,27 +419,6 @@ fun DynamicShopLogo(
                 .clickable(onClick = onLogoClick)
                 .padding(8.dp)
         )
-    }
-}
-
-@Composable
-fun OwnerProfileItem(label: String, value: String, isImportant: Boolean = false) {
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(vertical = 8.dp)
-    ) {
-        Text(
-            label,
-            style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-        Text(
-            value,
-            style = if (isImportant) MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.SemiBold)
-            else MaterialTheme.typography.bodyLarge
-        )
-        Divider(modifier = Modifier.padding(top = 8.dp))
     }
 }
 

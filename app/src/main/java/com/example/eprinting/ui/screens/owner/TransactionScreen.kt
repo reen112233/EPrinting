@@ -27,33 +27,11 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.example.eprinting.data.Transaction
+import com.example.eprinting.data.TransactionStatus
+import com.example.eprinting.data.mockTransactions
 import com.example.eprinting.ui.theme.EPrintingTheme
 import java.util.Locale
-
-// 1. Data Class for Mockup Data
-data class Transaction(
-    val id: String,
-    val date: String,
-    val amount: Double,
-    val description: String,
-    val status: TransactionStatus
-)
-
-enum class TransactionStatus(val displayName: String, val color: Color) {
-    COMPLETED("Completed", Color(0xFF4CAF50)), // Green
-    PENDING("Pending", Color(0xFFFF9800)),   // Orange
-    CANCELLED("Cancelled", Color(0xFFF44336)) // Red
-}
-
-// 2. Mockup Data
-val mockTransactions = listOf(
-    Transaction("Jay", "Oct 22, 2025", 15.00, "Full Color Poster Print (A3)", TransactionStatus.COMPLETED),
-    Transaction("Kian", "Oct 22, 2025", 5.00, "B&W Document (50 pages)", TransactionStatus.COMPLETED),
-    Transaction("Ana", "Oct 21, 2025", 22.00, "Sticker Sheet Order (Custom)", TransactionStatus.PENDING),
-    Transaction("Jose", "Oct 20, 2025", 8.00, "Photo Prints (10x15cm, 20 units)", TransactionStatus.COMPLETED),
-    Transaction("Dos", "Oct 19, 2025", 4.00, "Cancelled Order - Misprint", TransactionStatus.CANCELLED),
-    Transaction("Sora", "Oct 19, 2025", 35.00, "Business Card Redesign + Print", TransactionStatus.COMPLETED),
-)
 
 // 3. Composable to display a single transaction item
 @Composable
