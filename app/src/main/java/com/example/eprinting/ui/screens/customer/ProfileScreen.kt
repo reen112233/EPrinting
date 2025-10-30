@@ -17,6 +17,7 @@ import androidx.navigation.compose.rememberNavController
 import com.example.eprinting.navigation.CustomerScreen
 import com.example.eprinting.ui.theme.EPrintingTheme
 import com.example.eprinting.navigation.Screen
+import com.example.eprinting.ui.screens.customer.EditProfileScreen
 
 // Note: @OptIn is required for ExperimentalMaterial3Api for CenterAlignedTopAppBar
 @OptIn(ExperimentalMaterial3Api::class)

@@ -10,6 +10,8 @@ import com.example.eprinting.ui.screens.*
 import com.example.eprinting.ui.screens.customer.HomeScreen
 import com.example.eprinting.ui.screens.customer.OrdersScreen
 import com.example.eprinting.ui.screens.ProfileScreen
+import com.example.eprinting.ui.screens.customer.ChangePasswordScreen
+import com.example.eprinting.ui.screens.customer.EditProfileScreen
 import com.example.eprinting.ui.screens.owner.*
 
 @Composable
@@ -45,6 +47,17 @@ fun AppNavHost(navController: NavHostController) {
             composable(CustomerScreen.Home.route) { HomeScreen(navController) }
             composable(CustomerScreen.Orders.route) { OrdersScreen(navController) }
             composable(CustomerScreen.Profile.route) { ProfileScreen(navController) }
+
+            // 🛑 FIX: Add the composable entry for EditProfileScreen
+            composable(CustomerScreen.EditProfile.route) {
+                EditProfileScreen(navController = navController)
+            }
+
+            // 🆕 Add the composable entry for ChangePasswordScreen
+            composable(CustomerScreen.ChangePassword.route) {
+                // Placeholder: Ensure you create this screen file as well
+                ChangePasswordScreen(navController = navController)
+            }
         }
 
         // --- Owner Main App Graph (Top Bar Nav) ---
