@@ -12,9 +12,13 @@ sealed class AuthScreen(val route: String) {
 }
 
 sealed class CustomerScreen(val route: String) {
-    object Home : CustomerScreen("home")
-    object Orders : CustomerScreen("orders")
-    object Profile : CustomerScreen("profile")
+    object Home : CustomerScreen("customer_home")
+    object Orders : CustomerScreen("customer_orders")
+    object Profile : CustomerScreen("customer_profile")
+
+    object EditProfile : CustomerScreen("customer_edit_profile")
+
+    object ChangePassword : CustomerScreen("customer_change_password")
 }
 
 sealed class OwnerScreen(val route: String) {

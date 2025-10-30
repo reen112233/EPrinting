@@ -14,6 +14,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import androidx.navigation.compose.rememberNavController
+import com.example.eprinting.navigation.CustomerScreen
 import com.example.eprinting.ui.theme.EPrintingTheme
 import com.example.eprinting.navigation.Screen
 
@@ -66,16 +67,18 @@ fun ProfileScreen(navController: NavController) {
 
             // --- Actionable Items ---
 
-            // **1. Edit Profile (Now working with navigation)**
+            // **1. Edit Profile**
             ClickableProfileItem(
                 label = "Edit Profile",
-                onClick = { navController.navigate(editProfileRoute) }
+                // Use the official, type-safe route:
+                onClick = { navController.navigate(CustomerScreen.EditProfile.route) }
             )
 
-            // **2. Change Password (New Feature)**
+// **2. Change Password**
             ClickableProfileItem(
                 label = "Change Password",
-                onClick = { navController.navigate(changePasswordRoute) }
+                // Use the official, type-safe route:
+                onClick = { navController.navigate(CustomerScreen.ChangePassword.route) }
             )
 
             Spacer(modifier = Modifier.weight(1f)) // Pushes the button to the bottom
@@ -101,6 +104,7 @@ fun ProfileScreen(navController: NavController) {
     }
 }
 
+
 // 3. Refined ProfileItem composable (for display-only data)
 @Composable
 fun ProfileItem(label: String, value: String) {
@@ -123,7 +127,7 @@ fun ProfileItem(label: String, value: String) {
     }
 }
 
-// 🆕 NEW: Clickable Composable for Actions like Edit Profile and Change Password
+// Clickable Composable for Actions like Edit Profile and Change Password:
 @Composable
 fun ClickableProfileItem(label: String, onClick: () -> Unit) {
     Column(
