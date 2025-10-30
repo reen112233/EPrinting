@@ -40,7 +40,6 @@ fun ProfileScreen(navController: NavController) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                // IMPORTANT: Apply the padding from the Scaffold to avoid overlapping with the TopBar
                 .padding(paddingValues)
                 .padding(horizontal = 24.dp), // Add your desired horizontal padding
             horizontalAlignment = Alignment.CenterHorizontally
@@ -53,7 +52,7 @@ fun ProfileScreen(navController: NavController) {
                 imageVector = Icons.Filled.AccountCircle,
                 contentDescription = "Profile Picture",
                 modifier = Modifier.size(96.dp),
-                tint = MaterialTheme.colorScheme.primary // Use theme color for styling
+                tint = MaterialTheme.colorScheme.primary
             )
 
             Spacer(modifier = Modifier.height(32.dp))
