@@ -149,7 +149,7 @@ fun ProfileContent(paddingValues: PaddingValues) {
     var operatingHours by remember { mutableStateOf("Mon-Fri: 9am - 6pm") }
 
     // Edit mode state
-    var isEditing by remember { mutableStateOf(false) }
+    var isEditing by remember { mutableStateOf(true) }
 
     // Temporary state for editing (to allow canceling)
     var tempShopName by remember { mutableStateOf(shopName) }
