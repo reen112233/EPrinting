@@ -1,12 +1,14 @@
 package com.example.eprinting.ui.screens.customer
 
-import androidx.compose.foundation.text.KeyboardOptions
+
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.tooling.preview.Preview
@@ -18,93 +20,93 @@ import com.example.eprinting.ui.theme.EPrintingTheme
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ChangePasswordScreen(navController: NavController) {
-
-    // State to hold the password values
     var currentPassword by remember { mutableStateOf("") }
     var newPassword by remember { mutableStateOf("") }
-    var confirmNewPassword by remember { mutableStateOf("") }
+    var confirmPassword by remember { mutableStateOf("") }
 
     Scaffold(
         topBar = {
-            // Top Bar with a Back Button
             CenterAlignedTopAppBar(
-                title = { Text("Change Password") },
+                title = { Text("Change Password", fontWeight = FontWeight.Bold) },
                 navigationIcon = {
-                    IconButton(onClick = {
-                        // Navigate back to the previous screen (ProfileScreen)
-                        navController.popBackStack()
-                    }) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "Back"
-                        )
+                    IconButton(onClick = { navController.popBackStack() }) {
+                        Icon(Icons.Default.ArrowBack, contentDescription = "Back")
                     }
                 }
             )
         }
-    ) { paddingValues ->
+    ) { padding ->
         Column(
             modifier = Modifier
-                .fillMaxSize()
-                // Apply the padding from the Scaffold
-                .padding(paddingValues)
+                .padding(padding)
                 .padding(24.dp)
+                .fillMaxSize(),
+            verticalArrangement = Arrangement.Top
         ) {
+            Spacer(modifier = Modifier.height(8.dp))
+            Text(
+                "Ensure your password is secure and different from the previous one.",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
 
-            // --- Input Fields ---
+            Spacer(modifier = Modifier.height(24.dp))
 
-            // 1. Current Password
             OutlinedTextField(
                 value = currentPassword,
                 onValueChange = { currentPassword = it },
                 label = { Text("Current Password") },
+                singleLine = true,
                 visualTransformation = PasswordVisualTransformation(),
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
-                modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp)
+                modifier = Modifier.fillMaxWidth()
             )
 
-            // 2. New Password
+            Spacer(modifier = Modifier.height(16.dp))
+
             OutlinedTextField(
                 value = newPassword,
                 onValueChange = { newPassword = it },
                 label = { Text("New Password") },
+                singleLine = true,
                 visualTransformation = PasswordVisualTransformation(),
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
-                modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp)
+                modifier = Modifier.fillMaxWidth()
             )
 
-            // 3. Confirm New Password
+            Spacer(modifier = Modifier.height(16.dp))
+
             OutlinedTextField(
-                value = confirmNewPassword,
-                onValueChange = { confirmNewPassword = it },
+                value = confirmPassword,
+                onValueChange = { confirmPassword = it },
                 label = { Text("Confirm New Password") },
+                singleLine = true,
                 visualTransformation = PasswordVisualTransformation(),
                 keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
-                modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp)
+                modifier = Modifier.fillMaxWidth()
             )
 
-            Spacer(modifier = Modifier.weight(1f)) // Push button to bottom
+            Spacer(modifier = Modifier.height(32.dp))
 
-            // Save Button
             Button(
                 onClick = {
-                    // TODO:
-                    // 1. Add validation (e.g., check if newPassword == confirmNewPassword)
-                    // 2. Implement API call to update password
-                    // 3. On success, show a message and navigate back
                     navController.popBackStack()
                 },
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(50.dp),
-                // Disable button if fields are empty or passwords don't match (basic validation)
-                enabled = newPassword.isNotEmpty() && newPassword == confirmNewPassword
+                    .height(52.dp),
+                shape = MaterialTheme.shapes.medium,
+                colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.primary)
             ) {
-                Text("Update Password")
+                Text(
+                    "Update Password",
+                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold)
+                )
             }
         }
     }
 }
+
 
 @Preview(showBackground = true)
 @Composable
