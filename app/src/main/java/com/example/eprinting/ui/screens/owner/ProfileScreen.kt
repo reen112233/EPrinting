@@ -18,6 +18,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.vector.rememberVectorPainter
 import androidx.compose.ui.layout.ContentScale
@@ -78,6 +79,7 @@ fun OwnerProfileScreen() {
     val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
     val scope = rememberCoroutineScope()
     var currentDestination by remember { mutableStateOf("Profile") }
+    var isEditing by remember { mutableStateOf(false) }
 
     val navigateTo: (String) -> Unit = { destination ->
         scope.launch { drawerState.close() }
@@ -116,10 +118,11 @@ fun OwnerProfileScreen() {
                         }
                     },
                     actions = {
-                        IconButton(onClick = { /* Handled in ProfileContent */ }) {
+                        IconButton(onClick = { isEditing = !isEditing }) {
                             Icon(
                                 imageVector = Icons.Filled.Edit,
-                                contentDescription = "Edit Profile"
+                                contentDescription = if (isEditing) "Stop Editing" else "Edit Profile",
+                                        tint = Color.Black
                             )
                         }
                     }
