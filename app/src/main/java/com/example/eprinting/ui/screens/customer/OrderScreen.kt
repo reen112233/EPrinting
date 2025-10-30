@@ -68,9 +68,9 @@ fun OrderCard(order: PrintOrder) {
 @Composable
 fun StatusBadge(status: OrderStatus) {
     val (text, color) = when (status) {
-        OrderStatus.PENDING -> "Pending" to Color(0xFFFFA000) // Amber
-        OrderStatus.PRINTING -> "Printing" to Color(0xFF1976D2) // Blue
-        OrderStatus.READY_FOR_PICKUP -> "Ready for Pick-up" to Color(0xFF388E3C) // Green
+        OrderStatus.PENDING -> "Pending" to Color(0xFFFFA000)
+        OrderStatus.PRINTING -> "Printing" to Color(0xFF1976D2)
+        OrderStatus.READY_FOR_PICKUP -> "Ready for Pick-up" to Color(0xFF388E3C)
         OrderStatus.COMPLETED -> "Completed" to Color.Gray
         OrderStatus.CANCELLED -> "Cancelled" to Color(0xFFD32F2F)
     }

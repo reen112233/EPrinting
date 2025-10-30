@@ -1,8 +1,10 @@
 package com.example.eprinting.ui.screens
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountCircle
+import androidx.compose.material.icons.filled.ChevronRight // A better icon for navigation
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -19,6 +21,11 @@ import com.example.eprinting.navigation.Screen
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ProfileScreen(navController: NavController) {
+    // ⚠️ IMPORTANT: Replace these with the actual route from your 'Screen' object,
+    // e.g., Screen.EditProfile.route and Screen.ChangePassword.route
+    val editProfileRoute = "edit_profile_route"
+    val changePasswordRoute = "change_password_route"
+
     // 1. Use Scaffold for standard screen structure (TopBar, Content, etc.)
     Scaffold(
         topBar = {
@@ -50,18 +57,26 @@ fun ProfileScreen(navController: NavController) {
 
             Spacer(modifier = Modifier.height(32.dp))
 
-            // Profile Items
+            // --- Display-Only Profile Items ---
             ProfileItem(label = "Name", value = "Jasper Keith Teorica")
             ProfileItem(label = "Email", value = "Teorica@gmail.com")
             ProfileItem(label = "GCash Linked", value = "0912-***-***7")
 
-            // Add an actionable item, like Edit Profile
-            TextButton(
-                onClick = { /* TODO: Navigate to Edit Profile Screen */ },
-                modifier = Modifier.align(Alignment.End)
-            ) {
-                Text("Edit Profile")
-            }
+            Spacer(modifier = Modifier.height(16.dp))
+
+            // --- Actionable Items ---
+
+            // **1. Edit Profile (Now working with navigation)**
+            ClickableProfileItem(
+                label = "Edit Profile",
+                onClick = { navController.navigate(editProfileRoute) }
+            )
+
+            // **2. Change Password (New Feature)**
+            ClickableProfileItem(
+                label = "Change Password",
+                onClick = { navController.navigate(changePasswordRoute) }
+            )
 
             Spacer(modifier = Modifier.weight(1f)) // Pushes the button to the bottom
 
@@ -70,6 +85,7 @@ fun ProfileScreen(navController: NavController) {
                 onClick = {
                     // Navigate to Auth screen and clear the back stack
                     navController.navigate(Screen.Auth.route) {
+                        // Clears all destinations up to and including CustomerMain
                         popUpTo(Screen.CustomerMain.route) { inclusive = true }
                     }
                 },
@@ -85,7 +101,7 @@ fun ProfileScreen(navController: NavController) {
     }
 }
 
-// 3. Refined ProfileItem composable
+// 3. Refined ProfileItem composable (for display-only data)
 @Composable
 fun ProfileItem(label: String, value: String) {
     Column(modifier = Modifier
@@ -103,6 +119,37 @@ fun ProfileItem(label: String, value: String) {
             style = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.SemiBold)
         )
         // Use HorizontalDivider (Material 3 standard)
+        HorizontalDivider(modifier = Modifier.padding(top = 8.dp))
+    }
+}
+
+// 🆕 NEW: Clickable Composable for Actions like Edit Profile and Change Password
+@Composable
+fun ClickableProfileItem(label: String, onClick: () -> Unit) {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick) // Make the whole item clickable
+            .padding(vertical = 12.dp)
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                label,
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.SemiBold
+            )
+            // Icon to indicate it's an action/navigation item
+            Icon(
+                imageVector = Icons.Filled.ChevronRight,
+                contentDescription = "$label action",
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(24.dp)
+            )
+        }
         HorizontalDivider(modifier = Modifier.padding(top = 8.dp))
     }
 }
