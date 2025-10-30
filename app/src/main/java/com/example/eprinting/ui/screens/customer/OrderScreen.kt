@@ -20,7 +20,7 @@ import com.example.eprinting.ui.theme.EPrintingTheme
 @Composable
 fun OrdersScreen(navController: NavController) {
     // NOTE: Assuming you've updated SampleData.kt to include the 'isPaid' field
-    val orders = SampleData.orders
+    val orders = SampleData.Request
 
     if (orders.isEmpty()) {
         Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
@@ -59,7 +59,7 @@ fun OrderCard(order: PrintOrder) {
                     StatusBadge(status = order.status)
                     PaidStatusBadge(isPaid = order.isPaid) // New Badge
                 }
-                Text(String.format("₱%.2f", order.price), style = MaterialTheme.typography.bodyLarge)
+                Text(String.format("₱%", order.price), style = MaterialTheme.typography.bodyLarge)
             }
         }
     }
@@ -70,7 +70,7 @@ fun StatusBadge(status: OrderStatus) {
     val (text, color) = when (status) {
         OrderStatus.PENDING -> "Pending" to Color(0xFFFFA000) // Amber
         OrderStatus.PRINTING -> "Printing" to Color(0xFF1976D2) // Blue
-        OrderStatus.READY_FOR_PICKUP -> "Ready" to Color(0xFF388E3C) // Green
+        OrderStatus.READY_FOR_PICKUP -> "Ready for Pick-up" to Color(0xFF388E3C) // Green
         OrderStatus.COMPLETED -> "Completed" to Color.Gray
         OrderStatus.CANCELLED -> "Cancelled" to Color(0xFFD32F2F)
     }

@@ -25,8 +25,8 @@ fun LoginScreen(
     onLoginSuccess: (UserRole) -> Unit,
     onNavigateToSignUp: () -> Unit
 ) {
-    var email by remember { mutableStateOf("customer@gmail.com") }
-    var password by remember { mutableStateOf("customer123") }
+    var email by remember { mutableStateOf("") }
+    var password by remember { mutableStateOf("") }
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
 

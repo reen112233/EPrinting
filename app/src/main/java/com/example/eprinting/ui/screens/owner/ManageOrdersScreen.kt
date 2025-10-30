@@ -23,42 +23,18 @@ import com.example.eprinting.ui.theme.EPrintingTheme
 import kotlinx.coroutines.launch
 import androidx.compose.material.icons.filled.ListAlt // Icon for Transactions
 import androidx.compose.material3.DrawerValue // New import for DrawerValue
+import com.example.eprinting.data.ManageRequest
+import com.example.eprinting.data.OwnerStatus
+import com.example.eprinting.data.SampleData
 
-// --- MOCK DATA STRUCTURES FOR SELF-CONTAINED EXAMPLE (Unchanged) ---
-
-enum class Status { PENDING, PRINTING, READY, COMPLETED, CANCELLED }
-
-data class Order(
-    val id: String,
-    val fileName: String,
-    val copies: Int,
-    val isColor: Boolean,
-    val status: Status,
-    val amount: Float, // Added amount
-    val isPaid: Boolean // Added payment status
-)
-
-object SampleData {
-    val orders = listOf(
-        Order("C1001", "Report_Q3.pdf", 5, true, Status.PENDING, 12.50f, false),
-        Order("C1002", "Flyer_Event.docx", 200, false, Status.PRINTING, 85.00f, true),
-        Order("C1003", "Thesis_Final.pdf", 2, true, Status.READY, 45.99f, true),
-        Order("C1004", "Poster_Promo.png", 1, false, Status.COMPLETED, 5.00f, true),
-        Order("C1005", "Contract_Draft.txt", 10, false, Status.CANCELLED, 2.50f, false),
-        Order("C1006", "Proposal.pptx", 3, true, Status.PENDING, 22.00f, true),
-        Order("C1007", "Invoice_Form.xlsx", 50, false, Status.PENDING, 33.75f, false),
-    )
-}
-
-// Mock for StatusBadge (assuming its original implementation - Unchanged)
 @Composable
-fun StatusBadge(status: Status) {
+fun StatusBadge(status: OwnerStatus) {
     val color = when (status) {
-        Status.PENDING -> MaterialTheme.colorScheme.error
-        Status.PRINTING -> MaterialTheme.colorScheme.primary
-        Status.READY -> MaterialTheme.colorScheme.secondary
-        Status.COMPLETED -> MaterialTheme.colorScheme.tertiary
-        Status.CANCELLED -> MaterialTheme.colorScheme.outline
+        OwnerStatus.PENDING -> MaterialTheme.colorScheme.error
+        OwnerStatus.PRINTING -> MaterialTheme.colorScheme.primary
+        OwnerStatus.READY_FOR_PICKUP -> MaterialTheme.colorScheme.secondary
+        OwnerStatus.COMPLETED -> MaterialTheme.colorScheme.tertiary
+        OwnerStatus.CANCELLED -> MaterialTheme.colorScheme.outline
     }
     Text(
         text = status.name,
@@ -199,12 +175,12 @@ fun ManageOrdersScreen(
     onLogout: () -> Unit
 ) {
     val orders = remember {
-        mutableStateListOf<Order>().apply {
-            addAll(SampleData.orders.sortedBy { it.status.ordinal })
+        mutableStateListOf<ManageRequest>().apply {
+            addAll(SampleData.ManageOrders.sortedBy { it.status.ordinal })
         }
     }
 
-    val updateOrderStatus: (String, Status) -> Unit = { id, newStatus ->
+    val updateOrderStatus: (String, OwnerStatus) -> Unit = { id, newStatus ->
         val index = orders.indexOfFirst { it.id == id }
         if (index != -1) {
             orders[index] = orders[index].copy(status = newStatus)
@@ -266,8 +242,8 @@ fun ManageOrdersScreen(
 
 @Composable
 private fun OrderManagementContent(
-    orders: List<Order>,
-    updateOrderStatus: (String, Status) -> Unit,
+    orders: List<ManageRequest>,
+    updateOrderStatus: (String, OwnerStatus) -> Unit,
     paddingValues: PaddingValues
 ) {
     Column(
@@ -312,7 +288,7 @@ fun EmptyContent(destination: String, paddingValues: PaddingValues) {
 
 // ... (OrderCard remains the same as it was already functional) ...
 @Composable
-fun OrderCard(order: Order, onUpdateStatus: (String, Status) -> Unit) {
+fun OrderCard(order: ManageRequest, onUpdateStatus: (String, OwnerStatus) -> Unit) {
     var expanded by remember { mutableStateOf(false) }
 
     Card(
@@ -364,7 +340,7 @@ fun OrderCard(order: Order, onUpdateStatus: (String, Status) -> Unit) {
                 Box {
                     Button(
                         onClick = { expanded = true },
-                        enabled = order.status != Status.COMPLETED && order.status != Status.CANCELLED,
+                        enabled = order.status != OwnerStatus.COMPLETED && order.status != OwnerStatus.CANCELLED,
                         contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp)
                     ) {
                         Text("Change Status")
@@ -373,7 +349,7 @@ fun OrderCard(order: Order, onUpdateStatus: (String, Status) -> Unit) {
                         expanded = expanded,
                         onDismissRequest = { expanded = false }
                     ) {
-                        Status.entries.forEach { status ->
+                        OwnerStatus.entries.forEach { status ->
                             if (status != order.status) {
                                 DropdownMenuItem(
                                     text = { Text(status.name) },

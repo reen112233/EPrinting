@@ -1,5 +1,7 @@
 package com.example.eprinting.data
 
+import com.example.eprinting.ui.screens.owner.ManageOrdersScreen
+
 // --- User Models ---
 sealed class UserRole {
     data object CUSTOMER : UserRole()
@@ -39,6 +41,16 @@ data class PrintOrder(
     val isPaid: Boolean
 )
 
+data class ManageRequest(
+    val id: String,
+    val fileName: String,
+    val copies: Int,
+    val isColor: Boolean,
+    val status: OwnerStatus,
+    val amount: Float, // Added amount
+    val isPaid: Boolean // Added payment status
+)
+
 // Define this in your data package or a common utility file
 enum class OrderStatus {
     PENDING,
@@ -48,13 +60,28 @@ enum class OrderStatus {
     CANCELLED
 }
 
+enum class OwnerStatus { PENDING,
+    PRINTING,
+    READY_FOR_PICKUP,
+    COMPLETED,
+    CANCELLED }
+
 // --- Sample Data ---
 object SampleData {
-    val orders = listOf(
+    val Request = listOf(
         PrintOrder("ORD1001", "Final_Thesis_Report.pdf", OrderStatus.READY_FOR_PICKUP, "Oct 22, 2025", 150.00,isPaid = false),
         PrintOrder("ORD1002", "Group_Project_Slides.pptx", OrderStatus.PRINTING, "Oct 21, 2025", 75.50,isPaid = false),
         PrintOrder("ORD1003", "Application_Form.docx", OrderStatus.COMPLETED, "Oct 20, 2025", 10.00,isPaid = true),
         PrintOrder("ORD1004", "Event_Poster.png", OrderStatus.PENDING, "Oct 22, 2025", 45.00, isPaid = true)
+    )
+    val ManageOrders = listOf(
+        ManageRequest("C1001", "Report_Q3.pdf", 5, true, OwnerStatus.PENDING, 12.50f, false),
+        ManageRequest("C1002", "Flyer_Event.docx", 200, false, OwnerStatus.PRINTING, 85.00f, true),
+        ManageRequest("C1003", "Thesis_Final.pdf", 2, true, OwnerStatus.READY_FOR_PICKUP, 45.99f, true),
+        ManageRequest("C1004", "Poster_Promo.png", 1, false, OwnerStatus.COMPLETED, 5.00f, true),
+        ManageRequest("C1005", "Contract_Draft.txt", 10, false, OwnerStatus.CANCELLED, 2.50f, false),
+        ManageRequest("C1006", "Proposal.pptx", 3, true, OwnerStatus.PENDING, 22.00f, true),
+        ManageRequest("C1007", "Invoice_Form.xlsx", 50, false, OwnerStatus.PENDING, 33.75f, false),
     )
 
     val users = listOf(
@@ -62,3 +89,4 @@ object SampleData {
         User("uid2", "owner@gmail.com", "owner123", UserRole.OWNER)
     )
 }
+

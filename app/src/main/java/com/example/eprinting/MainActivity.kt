@@ -60,7 +60,7 @@ fun OwnerScaffold(navController: NavHostController) {
         OwnerScreen.ManageOrders.route -> "Manage Orders"
         OwnerScreen.Transactions.route -> "Transactions"
         OwnerScreen.Profile.route -> "Shop Profile"
-        else -> "E-Print Hub Owner"
+        else -> "E-Printing Shop Owner"
     }
 
     // We are simulating a Scaffold for the owner's dashboard
