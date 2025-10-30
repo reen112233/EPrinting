@@ -74,7 +74,6 @@ fun EditProfileScreen(navController: NavController) {
             // Save Button
             Button(
                 onClick = {
-                    // TODO: Implement save logic here (API call, database update)
                     // After successful save, navigate back to the profile screen
                     navController.popBackStack()
                 },
