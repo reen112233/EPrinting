@@ -90,3 +90,21 @@ object SampleData {
     )
 }
 
+// Mock data class for a printing shop
+data class PrintingShop(val id: Int, val name: String, val location: String)
+
+// Mock data for available shops
+val mockShops = listOf(
+    PrintingShop(1, "INCHANG", "Reuda Street"),
+    PrintingShop(2, "INCHANG2", "Near NwSSU"),
+    PrintingShop(3, "PRENTAHAN", "NwSSU front")
+)
+
+// Mock data for available paper types and their mock prices per page (in PHP)
+data class PaperType(val name: String, val pricePerCopy: Double)
+
+val mockPaperTypes = listOf(
+    PaperType("A4, 80gsm", 3.00),
+    PaperType("Letter, 70gsm", 2.50),
+    PaperType("A3, Photo Glossy", 25.00)
+)
