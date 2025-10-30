@@ -27,6 +27,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.example.eprinting.ui.theme.EPrintingTheme
 import kotlinx.coroutines.launch
+import java.security.MessageDigest
 
 // --- DRAWER COMPONENTS (Unchanged) ---
 
@@ -79,7 +80,7 @@ fun OwnerProfileScreen() {
     val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
     val scope = rememberCoroutineScope()
     var currentDestination by remember { mutableStateOf("Profile") }
-    var isEditing by remember { mutableStateOf(false) }
+    var isEditing by remember { mutableStateOf(false) }  // Moved here for shared state
 
     val navigateTo: (String) -> Unit = { destination ->
         scope.launch { drawerState.close() }
@@ -118,11 +119,11 @@ fun OwnerProfileScreen() {
                         }
                     },
                     actions = {
-                        IconButton(onClick = { isEditing = !isEditing }) {
+                        IconButton(onClick = { isEditing = true }) {  // Now wires to toggle edit mode
                             Icon(
                                 imageVector = Icons.Filled.Edit,
-                                contentDescription = if (isEditing) "Stop Editing" else "Edit Profile",
-                                        tint = Color.Black
+                                contentDescription = "Edit Profile",
+                                tint = Color.Black
                             )
                         }
                     }
@@ -130,7 +131,11 @@ fun OwnerProfileScreen() {
             }
         ) { paddingValues ->
             when (currentDestination) {
-                "Profile" -> ProfileContent(paddingValues)
+                "Profile" -> ProfileContent(
+                    paddingValues = paddingValues,
+                    isEditing = isEditing,
+                    setIsEditing = { isEditing = it }
+                )
                 "Manage Orders" -> EmptyContent(destination = "Manage Orders Screen", paddingValues)
                 "Transactions" -> EmptyContent(destination = "Transaction Screen", paddingValues)
                 "Settings" -> EmptyContent(destination = "Settings Screen", paddingValues)
@@ -141,16 +146,17 @@ fun OwnerProfileScreen() {
 
 // Updated ProfileContent with editing and password change
 @Composable
-fun ProfileContent(paddingValues: PaddingValues) {
+fun ProfileContent(
+    paddingValues: PaddingValues,
+    isEditing: Boolean,
+    setIsEditing: (Boolean) -> Unit
+) {
     // State for profile data (in a real app, load from ViewModel or DB)
     var shopName by remember { mutableStateOf("Inchang Prints") }
     var ownerEmail by remember { mutableStateOf("inchang@email.com") }
     var gcashPayout by remember { mutableStateOf("0999-***-8888") }
     var location by remember { mutableStateOf("Rueda St, Calbayog City") }
     var operatingHours by remember { mutableStateOf("Mon-Fri: 9am - 6pm") }
-
-    // Edit mode state
-    var isEditing by remember { mutableStateOf(false) }
 
     // Temporary state for editing (to allow canceling)
     var tempShopName by remember { mutableStateOf(shopName) }
@@ -254,7 +260,7 @@ fun ProfileContent(paddingValues: PaddingValues) {
                         gcashPayout = tempGcashPayout
                         location = tempLocation
                         operatingHours = tempOperatingHours
-                        isEditing = false
+                        setIsEditing(false)  // Exit edit mode
                         println("Profile saved: $shopName, $ownerEmail, etc.") // Replace with actual save logic
                     },
                     enabled = canSave,
@@ -270,19 +276,12 @@ fun ProfileContent(paddingValues: PaddingValues) {
                         tempGcashPayout = gcashPayout
                         tempLocation = location
                         tempOperatingHours = operatingHours
-                        isEditing = false
+                        setIsEditing(false)  // Exit edit mode
                     },
                     modifier = Modifier.weight(1f)
                 ) {
                     Text("Cancel")
                 }
-            }
-        } else {
-            // Trigger edit mode via TopAppBar icon (simulate click here or handle in Scaffold)
-            // Note: In a real app, wire the TopAppBar's Edit icon to set isEditing = true
-            LaunchedEffect(Unit) {
-                // For demo, auto-enable edit on load; remove this in production
-                // Instead, handle in TopAppBar's onClick
             }
         }
 
@@ -294,8 +293,9 @@ fun ProfileContent(paddingValues: PaddingValues) {
         ChangePasswordDialog(
             onDismiss = { showPasswordDialog = false },
             onConfirm = { currentPassword, newPassword ->
-                // Simulate password change (replace with actual logic, e.g., hash and update)
-                println("Password changed from '$currentPassword' to '$newPassword'")
+                // Simulate password change with hashing (replace with actual logic, e.g., update DB)
+                val hashedNewPassword = hashPassword(newPassword)
+                println("Password changed. New hashed password: $hashedNewPassword")
                 showPasswordDialog = false
             }
         )
@@ -340,7 +340,7 @@ fun EditableProfileItem(
     }
 }
 
-// New: Password Change Dialog
+// Updated: Password Change Dialog with hashing and verification
 @Composable
 fun ChangePasswordDialog(
     onDismiss: () -> Unit,
@@ -350,6 +350,9 @@ fun ChangePasswordDialog(
     var newPassword by remember { mutableStateOf("") }
     var confirmPassword by remember { mutableStateOf("") }
     var errorMessage by remember { mutableStateOf<String?>(null) }
+
+    // Simulated stored hashed password (replace with actual fetch from DB)
+    val storedHashedPassword = "hashed_current_password"  // Example; in real app, load from secure storage
 
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -381,7 +384,10 @@ fun ChangePasswordDialog(
         },
         confirmButton = {
             Button(onClick = {
-                if (newPassword != confirmPassword) {
+                val hashedCurrent = hashPassword(currentPassword)
+                if (hashedCurrent != storedHashedPassword) {
+                    errorMessage = "Current password is incorrect"
+                } else if (newPassword != confirmPassword) {
                     errorMessage = "New passwords do not match"
                 } else if (newPassword.isBlank()) {
                     errorMessage = "New password cannot be empty"
@@ -398,6 +404,13 @@ fun ChangePasswordDialog(
             }
         }
     )
+}
+
+// New: Function to hash passwords using SHA-256
+fun hashPassword(password: String): String {
+    val digest = MessageDigest.getInstance("SHA-256")
+    val hashBytes = digest.digest(password.toByteArray(Charsets.UTF_8))
+    return hashBytes.joinToString("") { "%02x".format(it) }  // Convert to hex string
 }
 
 // Unchanged
